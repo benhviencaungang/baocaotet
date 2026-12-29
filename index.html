@@ -5,6 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ Thống Báo Cáo Nhanh - BVĐK KV Cầu Ngang</title>
+    <script>
+        // Báo cáo đã chuyển sang Lịch trực. Tự chuyển trang khi bảng "BaoCaoTet" đã được tạo trên Supabase;
+        // chưa có bảng (mã PGRST205) hoặc lỗi mạng thì vẫn dùng trang cũ này.
+        // Mở trang kèm ?cu=1 để tra cứu số liệu cũ trên Google Sheet (chỉ xem, không gửi mới).
+        const XEM_CU = new URLSearchParams(location.search).get('cu') === '1';
+        if (!XEM_CU) (async () => {
+            try {
+                const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3MTQyNTc5LCJleHAiOjE5NTQ4MjI1Nzl9.d-EBkd1Suj8XakptGCxs6EPGRYEnsxSe0zhjTGwiS5w';
+                const r = await fetch('https://api.benhviencaungang.com/rest/v1/BaoCaoTet?select=Id&limit=1', { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+                const kq = await r.json().catch(() => ({}));
+                if (r.ok || kq.code === '42501') location.replace('https://benhviencaungang.github.io/lichtruc/baocaotet.html');
+            } catch (e) { }
+        })();
+        else window.addEventListener('load', () => { document.getElementById('btnSubmit').remove(); switchView('admin'); });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
